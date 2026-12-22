@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>БУНКЕР — игра с друзьями</title>
+  <style>
+    :root {
+      --bg: #111513;
+      --panel: #1b221e;
+      --panel-hover: #242e28;
+      --text: #edf2eb;
+      --muted: #a4afa5;
+      --accent: #b7d49a;
+      --line: #354238;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(87,112,81,.18), transparent 55%),
+        linear-gradient(145deg, #0d110f, var(--bg) 55%, #171d19);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+    main { width: min(760px, 100%); text-align: center; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(42px, 9vw, 76px);
+      letter-spacing: .13em;
+      margin: 0;
+      font-weight: 800;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.6;
+      margin: 18px auto 42px;
+      max-width: 470px;
+    }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    button {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      min-height: 116px;
+      padding: 22px;
+      color: var(--text);
+      background: rgba(27,34,30,.92);
+      cursor: pointer;
+      text-align: left;
+      transition: .18s ease;
+      font: inherit;
+    }
+    button:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--panel-hover);
+    }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .button-title { display: block; font-size: 19px; font-weight: 700; margin-bottom: 9px; }
+    .button-note { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .symbol {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--accent);
+      margin-bottom: 14px;
+      font-size: 18px;
+    }
+    .footer { margin-top: 42px; color: #78847a; font-size: 12px; letter-spacing: .08em; }
+    .subpage {
+      display: none;
+      margin: 0 auto;
+      max-width: 560px;
+      padding: 30px;
+      text-align: left;
+      background: rgba(27,34,30,.92);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .subpage h2 { margin: 0 0 12px; font-size: 25px; }
+    .subpage p { color: var(--muted); line-height: 1.6; }
+    .scenario-card {
+      width: 100%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      display: block;
+      text-align: left;
+      margin-top: 20px;
+    }
+    .scenario-art {
+      min-height: 150px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(180deg, rgba(10,18,23,.05), rgba(10,18,23,.72)),
+        radial-gradient(ellipse at 50% 20%, #8da7b0 0%, #405761 35%, #202d34 72%, #141c20 100%);
+      color: #e8f2f4;
+      font-size: 13px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .scenario-copy { padding: 20px; }
+    .scenario-copy h3 { margin: 8px 0; font-size: 22px; }
+    .scenario-copy p { margin: 0 0 12px; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .detail-list { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0; }
+    .detail-item { padding: 12px; background: #151c18; border: 1px solid var(--line); border-radius: 9px; }
+    .detail-item small { display: block; color: var(--muted); margin-bottom: 5px; }
+    .detail-item strong { font-size: 14px; }
+    .back {
+      min-height: auto;
+      width: auto;
+      padding: 10px 14px;
+      margin-top: 12px;
+      font-size: 14px;
+      border-radius: 9px;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      body { padding: 20px; }
+      .actions { grid-template-columns: 1fr; }
+      button { min-height: 100px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Игра для своей компании</div>
+    <h1>БУНКЕР</h1>
+    <p class="subtitle">Соберите друзей. Выберите сценарий. Решите, кто получит место в убежище.</p>
+
+    <section class="actions" id="home">
+      <button type="button" onclick="showPage('choose')">
+        <span class="symbol">▤</span>
+        <span class="button-title">Выбрать сценарий</span>
+        <span class="button-note">Выбрать один из готовых сценариев игры.</span>
+      </button>
+      <button type="button" onclick="showPage('create')">
+        <span class="symbol">＋</span>
+        <span class="button-title">Создать свой</span>
+        <span class="button-note">Придумать собственную катастрофу и условия бункера.</span>
+      </button>
+    </section>
+
+    <section class="subpage" id="choose">
+      <h2>Выбор сценария</h2>
+      <p>Выберите условия, в которых вашей компании предстоит выживать.</p>
+      <button class="scenario-card" type="button" onclick="showPage('eternal-detail')">
+        <div class="scenario-art">Сценарий № 1 · Выживание</div>
+        <div class="scenario-copy">
+          <h3>ВЕЧНАЯ МЕРЗЛОТА</h3>
+          <p>После неизвестного климатического катаклизма Землю охватил экстремальный холод. Последние выжившие укрылись в подземных бункерах, пытаясь пережить бесконечную зиму.</p>
+          <div class="meta">Срок выживания неизвестен · Вместимость: 50% игроков</div>
+        </div>
+      </button>
+      <button class="back" type="button" onclick="showPage('home')">← Назад</button>
+    </section>
+
+    <section class="subpage" id="eternal-detail">
+      <div class="meta">СЦЕНАРИЙ № 1</div>
+      <h2>Вечная мерзлота</h2>
+      <p><strong>Мир, в котором тепло стало роскошью.</strong></p>
+      <p>После неизвестного климатического катаклизма температура на Земле стремительно упала. Города оказались погребены под снегом, большая часть инфраструктуры перестала работать. Немногие выжившие ищут убежище от экстремального холода.</p>
+      <p>Ваш бункер способен обеспечить выживание, но его ресурсы ограничены. Отопление работает на ограниченной мощности, электричество периодически отключается, а медицинского оборудования почти нет.</p>
+      <p>На поверхности сохраняется смертельно опасный холод. Без специального защитного костюма пребывание снаружи более пяти минут приводит к гибели.</p>
+      <div class="detail-list">
+        <div class="detail-item"><small>Срок проживания</small><strong>Неизвестен</strong></div>
+        <div class="detail-item"><small>Вместимость</small><strong>50% игроков</strong></div>
+        <div class="detail-item"><small>Продовольствие</small><strong>Средний запас</strong></div>
+        <div class="detail-item"><small>Питьевая вода</small><strong>Средний запас</strong></div>
+        <div class="detail-item"><small>Отопление</small><strong>Ограниченная мощность</strong></div>
+        <div class="detail-item"><small>Электричество</small><strong>Работает с перебоями</strong></div>
+        <div class="detail-item"><small>Медицинское оборудование</small><strong>Почти отсутствует</strong></div>
+        <div class="detail-item"><small>Жилые помещения</small><strong>Тесные</strong></div>
+        <div class="detail-item"><small>Инструменты</small><strong>Небольшой набор</strong></div>
+      </div>
+      <p><strong>Дополнительные помещения:</strong> склад продовольствия, душевая и санузел, котельная.</p>
+      <button class="back" type="button" onclick="showPage('choose')">← К сценариям</button>
+    </section>
+
+    <section class="subpage" id="create">
+      <h2>Создание сценария</h2>
+      <p>Здесь будет редактор, в котором создатель комнаты сможет задать катастрофу, описание ситуации и характеристики бункера.</p>
+      <button class="back" type="button" onclick="showPage('home')">← Назад</button>
+    </section>
+
+    <div class="footer">ОНЛАЙН • ДЛЯ 4–8 ИГРОКОВ</div>
+  </main>
+  <script>
+    function showPage(page) {
+      document.getElementById('home').style.display = page === 'home' ? 'grid' : 'none';
+      document.getElementById('choose').style.display = page === 'choose' ? 'block' : 'none';
+      document.getElementById('eternal-detail').style.display = page === 'eternal-detail' ? 'block' : 'none';
+      document.getElementById('create').style.display = page === 'create' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>
